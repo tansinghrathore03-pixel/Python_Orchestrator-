@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=80", "setuptools-scm[simple]>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["OpenOrchestrator*"]
+
+[project]
+name = "OpenOrchestrator"
+dynamic = ["version"]
+authors = [
+  { name="ITK Development", email="itk-rpa@mkb.aarhus.dk" },
+]
+description = "A package containing OpenOrchestrator and OpenOrchestrator Scheduler"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+]
+dependencies = [
+    "cryptography == 51.0.*",
+    "cronsim == 2.9",
+    "SQLAlchemy == 2.1.*",
+    "pyodbc == 5.5.*",
+    "nicegui == 4.1.*"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/itk-dev-rpa/OpenOrchestrator"
+"Bug Tracker" = "https://github.com/itk-dev-rpa/OpenOrchestrator/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pylint == 4.1.5",
+  "flake8 == 7.5.0",
+  "selenium == 4.54.0"
+]
+
+alembic = [
+  "alembic == 1.20.*"
+]

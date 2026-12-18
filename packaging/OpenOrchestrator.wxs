@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product
+    Id="*"
+    Name="OpenOrchestrator"
+    Language="1033"
+    Version="1.0.0"
+    Manufacturer="ITK Development"
+    UpgradeCode="7C664E78-0769-45BE-B0FC-BDDF7686440D">
+    <Package
+      InstallerVersion="500"
+      Compressed="yes"
+      Platform="x64"
+      InstallScope="perMachine"
+      Description="OpenOrchestrator administration and scheduler application" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of OpenOrchestrator is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="OpenOrchestrator" />
+      </Directory>
+      <Directory Id="CommonProgramsFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="OpenOrchestrator" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcutComponent" Guid="A7657793-2104-4615-9035-0B2A6E20AE31">
+        <Shortcut
+          Id="OpenOrchestratorShortcut"
+          Name="OpenOrchestrator"
+          Description="Start the OpenOrchestrator administration application"
+          Target="[INSTALLFOLDER]OpenOrchestrator.exe"
+          Arguments="orchestrator"
+          WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut
+          Id="SchedulerShortcut"
+          Name="OpenOrchestrator Scheduler"
+          Description="Start the OpenOrchestrator Scheduler"
+          Target="[INSTALLFOLDER]OpenOrchestrator.exe"
+          Arguments="scheduler"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue
+          Root="HKLM"
+          Key="Software\OpenOrchestrator"
+          Name="StartMenuShortcuts"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="OpenOrchestrator" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentRef Id="StartMenuShortcutComponent" />
+    </Feature>
+  </Product>
+</Wix>
