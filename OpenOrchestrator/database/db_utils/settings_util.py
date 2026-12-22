@@ -1,12 +1,10 @@
 """Database access functions for constants and credentials.
 
-Credential passwords are encrypted at rest with the key managed by
-`OpenOrchestrator.common.crypto_util`.
+Credential passwords are stored in plaintext.
 """
 
 from sqlalchemy import select
 
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.database.constants import Constant, Credential
 from OpenOrchestrator.database.db_util import _get_session
 from OpenOrchestrator.database.exceptions import (
@@ -109,14 +107,11 @@ def get_credential(name: str, decrypt_password: bool = True) -> Credential:
     if credential is None:
         raise CredentialNotFoundError(f"No credential with name '{name}' was found.")
 
-    if decrypt_password:
-        credential.password = crypto_util.decrypt_string(credential.password)
-
     return credential
 
 
 def get_credentials() -> tuple[Credential, ...]:
-    """Get all credentials in the database (passwords stay encrypted)."""
+    """Get all credentials in the database (passwords are stored in plaintext)."""
     with _get_session() as session:
         query = select(Credential).order_by(Credential.name)
         result = session.scalars(query).all()
@@ -125,15 +120,13 @@ def get_credentials() -> tuple[Credential, ...]:
 
 def create_credential(name: str, username: str, password: str) -> None:
     """Create a new credential in the database.
-    The password is encrypted before being persisted.
+    The password is stored in plaintext.
 
     Args:
         name: The name of the credential.
         username: The username of the credential.
         password: The password of the credential (plain text).
     """
-    password = crypto_util.encrypt_string(password)
-
     with _get_session() as session:
         credential = Credential(
             name=name,
@@ -155,8 +148,6 @@ def update_credential(name: str, new_username: str, new_password: str) -> None:
     Raises:
         CredentialNotFoundError: If no credential with the given name exists.
     """
-    new_password = crypto_util.encrypt_string(new_password)
-
     with _get_session() as session:
         credential = session.get(Credential, name)
 

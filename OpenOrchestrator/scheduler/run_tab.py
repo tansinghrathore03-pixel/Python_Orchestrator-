@@ -11,7 +11,6 @@ import sys
 
 from sqlalchemy import exc as alc_exc
 
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.scheduler import runner, util
 from OpenOrchestrator.scheduler.session_health import ensure_active_session
@@ -73,10 +72,6 @@ class RunTab(ttk.Frame):
         if db_util.get_conn_string() is None:
             print("Can't start without a valid connection string. Go to the settings tab to configure the connection string")
             return
-        if crypto_util.get_key() is None:
-            print("Can't start without a valid encryption key. Go to the settings tab to configure the encryption key")
-            return
-
         self.button.configure(text="Pause")
         print('Running...\n')
         self.app.running = True
@@ -179,7 +174,8 @@ def check_triggers(app: Application) -> None:
 
     # Check triggers
     if not blocking:
-        reconnect = os.getenv("OPENORCHESTRATOR_WSM_RECONNECT", "").lower() in ("1", "true", "yes")
+        reconnect_setting = os.getenv("OPENORCHESTRATOR_WSM_RECONNECT", "true").lower()
+        reconnect = reconnect_setting not in ("0", "false", "no", "off")
         session_health = ensure_active_session(reconnect=reconnect)
         if session_health.available and not session_health.active:
             print(f"WSM session unavailable; triggers paused: {session_health.error}")

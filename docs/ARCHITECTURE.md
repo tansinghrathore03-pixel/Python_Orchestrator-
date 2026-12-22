@@ -31,7 +31,7 @@ All ORM classes inherit from a single SQLAlchemy `DeclarativeBase` in [database/
 - **Jobs** — [database/jobs.py](../OpenOrchestrator/database/jobs.py). One row per launched process. Tracks `start_time`, `end_time`, `status` (`RUNNING/DONE/FAILED/KILLED`) and the `scheduler_name` that launched it.
 - **Logs** — [database/logs.py](../OpenOrchestrator/database/logs.py). Trace/Info/Error entries written by processes via `OrchestratorConnection`. Linked to a `Job` via `job_id`.
 - **Schedulers** — [database/schedulers.py](../OpenOrchestrator/database/schedulers.py). Heartbeat row per running Scheduler instance (`machine_name` is PK).
-- **Constants / Credentials** — [database/constants.py](../OpenOrchestrator/database/constants.py). Shared config; credential passwords are AES-encrypted with a key managed by [common/crypto_util.py](../OpenOrchestrator/common/crypto_util.py).
+- **Constants / Credentials** — [database/constants.py](../OpenOrchestrator/database/constants.py). Shared config; credential passwords are stored in plaintext.
 
 Schema migrations live under [alembic_migrations/](../alembic_migrations/) and are applied via `python -m OpenOrchestrator upgrade <conn_string>`.
 

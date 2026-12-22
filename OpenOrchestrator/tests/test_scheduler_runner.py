@@ -9,7 +9,6 @@ import sys
 from OpenOrchestrator.scheduler import runner
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.tests import db_test_util
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.database.triggers import TriggerStatus, SingleTrigger
 from OpenOrchestrator.database.jobs import JobStatus
 from OpenOrchestrator.database.logs import LogLevel
@@ -117,7 +116,6 @@ class TestSchedulerRunner(unittest.TestCase):
                 "main.py",
                 trigger.process_name,
                 db_util.get_conn_string(),
-                crypto_util.get_key(),
                 trigger.process_args,
                 str(trigger.id),
                 str(scheduler_job.job.id),

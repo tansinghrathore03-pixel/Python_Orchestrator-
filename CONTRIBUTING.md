@@ -63,7 +63,7 @@ Acceptable connection strings:
 
 UI tests under `tests/ui_tests/` use Selenium against a headless Chrome and start a NiceGUI server on a random port. They take significantly longer than the unit tests and require Chrome to be installed.
 
-Coverage gaps (open follow-ups): the Scheduler tkinter UI, the four orchestrator popups, `crypto_util`, `datetime_util`, and `truncated_string` are not yet covered.
+Coverage gaps (open follow-ups): the Scheduler tkinter UI, the four orchestrator popups, `datetime_util`, and `truncated_string` are not yet covered.
 
 ## Database migrations
 

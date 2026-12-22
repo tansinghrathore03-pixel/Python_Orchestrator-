@@ -6,7 +6,6 @@ from uuid import UUID, uuid4
 import os
 
 from OpenOrchestrator.orchestrator_connection.connection import OrchestratorConnection
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.database.logs import LogLevel
 from OpenOrchestrator.database.queues import QueueStatus
@@ -29,7 +28,7 @@ class TestOrchestratorConnection(unittest.TestCase):
                                                        is_blocking=False,
                                                        priority=0
                                                        )
-        cls.connection = OrchestratorConnection("Process", os.environ["CONN_STRING"], crypto_util.get_key(), "Args", str(cls.trigger_id), str(uuid4()))
+        cls.connection = OrchestratorConnection("Process", os.environ["CONN_STRING"], "Args", str(cls.trigger_id), str(uuid4()))
 
     def test_trigger_pause(self):
         """Test pausing triggers."""

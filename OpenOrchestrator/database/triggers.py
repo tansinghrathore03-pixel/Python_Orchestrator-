@@ -96,6 +96,7 @@ class ScheduledTrigger(Trigger):
     id: Mapped[uuid.UUID] = mapped_column(ForeignKey("Triggers.id"), primary_key=True)
     cron_expr: Mapped[str] = mapped_column(String(200))
     next_run: Mapped[datetime]
+    timezone: Mapped[Optional[str]] = mapped_column(String(100), default="UTC")
 
     __mapper_args__ = {"polymorphic_identity": TriggerType.SCHEDULED}
 

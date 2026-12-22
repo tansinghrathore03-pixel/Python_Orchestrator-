@@ -40,12 +40,24 @@ public sealed class SessionController
         var existing = _discovery.FindForAccount(config.Account.Domain, config.Account.Username);
         if (existing is not null && config.Session.ReuseExisting)
         {
-            State = existing.IsActive ? WsmSessionState.Active : WsmSessionState.Disconnected;
-            return GetStatus(config);
+            if (existing.IsActive)
+            {
+                State = WsmSessionState.Active;
+                return GetStatus(config);
+            }
+
+            State = WsmSessionState.Disconnected;
+        }
+        else
+        {
+            State = WsmSessionState.Connecting;
         }
 
-        State = WsmSessionState.Connecting;
-        await _rdp.StartAsync(config, cancellationToken);
+        if (State == WsmSessionState.Connecting || State == WsmSessionState.Disconnected)
+        {
+            State = WsmSessionState.Connecting;
+            await _rdp.StartAsync(config, cancellationToken);
+        }
         State = WsmSessionState.Authenticating;
 
         for (var i = 0; i < config.Session.MaxRetryAttempts && !cancellationToken.IsCancellationRequested; i++)

@@ -8,7 +8,6 @@ import sys
 from alembic import command
 from alembic.config import Config
 
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.common.app_paths import (
     get_database_path,
     get_settings_path,
@@ -27,7 +26,7 @@ def _resource_path(relative_path: str) -> Path:
     return Path(base_path) / relative_path
 
 
-def ensure_installed_data() -> tuple[str, str]:
+def ensure_installed_data() -> str:
     """Create the data directory, settings file, database, and schema."""
     data_directory = get_settings_path().parent
     data_directory.mkdir(parents=True, exist_ok=True)
@@ -38,18 +37,10 @@ def ensure_installed_data() -> tuple[str, str]:
     settings_path = get_settings_path()
     if settings_path.exists():
         lines = settings_path.read_text(encoding="utf-8-sig").splitlines()
-        if len(lines) < 2:
-            raise ValueError(
-                f"'{settings_path}' must contain a connection string "
-                "and encryption key."
-            )
-        encryption_key = lines[1].strip()
+        if not lines or not lines[0].strip():
+            raise ValueError(f"'{settings_path}' must contain a connection string.")
     else:
-        encryption_key = crypto_util.generate_key().decode()
-        settings_path.write_text(
-            f"{connection_string}\n{encryption_key}\n",
-            encoding="utf-8",
-        )
+        settings_path.write_text(f"{connection_string}\n", encoding="utf-8")
 
     alembic_config = Config(str(_resource_path("alembic.ini")))
     alembic_config.set_main_option(
@@ -60,8 +51,7 @@ def ensure_installed_data() -> tuple[str, str]:
     command.upgrade(alembic_config, "head")
 
     os.environ["OpenOrchestratorConnString"] = connection_string
-    os.environ["OpenOrchestratorKey"] = encryption_key
-    return connection_string, encryption_key
+    return connection_string
 
 
 def launch() -> None:
@@ -71,7 +61,7 @@ def launch() -> None:
         main()
         return
 
-    connection_string, _ = ensure_installed_data()
+    connection_string = ensure_installed_data()
     if args == ["setup"]:
         print(
             "OpenOrchestrator initialized with database: "

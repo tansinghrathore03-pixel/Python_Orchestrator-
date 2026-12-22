@@ -40,7 +40,26 @@ python -m OpenOrchestrator s    # Start a Scheduler (worker)
 python -m OpenOrchestrator u <conn_string>   # Apply DB migrations
 ```
 
-For the Orchestrator web app, create `%USERPROFILE%\Desktop\ConnectionString.txt` with the database connection string on the first line and the credential-encryption key on the second line. The Settings tab reads this file and only displays the connection string. The key is still required to encrypt and decrypt credentials, so protect this file from access by other users. The Scheduler has its own Settings tab.
+### Windows prerequisite installer
+
+Run [install.ps1](./install.ps1) from PowerShell to install Python when needed, create a `.venv`, install the project and Alembic dependencies, and add Scheduler/Orchestrator shortcuts to the desktop:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\install.ps1
+```
+
+If Python 3.11+ is already installed, the script uses it. To prevent automatic Python installation, run `.\install.ps1 -SkipPythonInstall`.
+
+For the Orchestrator web app and Scheduler, configure the database connection using a connection string. The desktop settings file should contain the connection string on its first line; no encryption key is required. Credential passwords are stored in plaintext in the database.
+
+Opening the Scheduler desktop shortcut loads `ConnectionString.txt` from the desktop automatically and starts the Scheduler after a successful connection. If the initial connection fails, Scheduler retries 5 times at one-minute intervals.
+
+The Orchestrator includes Processes, Time, and Queue trigger management. Processes can be started immediately from the Processes tab. Time triggers support daily, weekly, monthly, and cron schedules, plus HH:mm time entry and time-zone selection.
+
+### Daily Google screenshot
+
+Run `.\schedule_google_screenshot.ps1` to create a Windows scheduled task that opens Google and saves a screenshot every day at 7:00 AM. The screenshot script is [open_google_screenshot.py](./examples/open_google_screenshot.py), and screenshots are saved under `examples/screenshots`.
 
 ## Usage for RPA developers
 

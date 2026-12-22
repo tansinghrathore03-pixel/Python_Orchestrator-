@@ -15,7 +15,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.remote.webelement import WebElement
 
 from OpenOrchestrator.orchestrator.application import get_free_port
-from OpenOrchestrator.common import crypto_util
 
 
 ENCRYPTION_KEY = None
@@ -36,10 +35,6 @@ def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
     conn_string = os.environ['CONN_STRING']
     os.environ['ORCHESTRATOR_TEST'] = "True"
     os.environ['OpenOrchestratorConnString'] = conn_string
-
-    global ENCRYPTION_KEY  # pylint: disable=global-statement
-    ENCRYPTION_KEY = crypto_util.generate_key().decode()
-    os.environ['OpenOrchestratorKey'] = ENCRYPTION_KEY
 
     port = get_free_port()
     proc = subprocess.Popen([sys.executable, "-m", "OpenOrchestrator", "o", "--port", str(port), "--dont_show"])  # pylint: disable=consider-using-with

@@ -5,15 +5,11 @@ import os
 
 from sqlalchemy import text
 from OpenOrchestrator.database import db_util, base
-from OpenOrchestrator.common import crypto_util
 
 
 def establish_clean_database():
     """Connect to the database, drop all tables and recreate them."""
     db_util.connect(os.environ["CONN_STRING"])
-    crypto_util.set_key(
-        os.environ.get("OpenOrchestratorKey") or crypto_util.generate_key().decode()
-    )
 
     drop_all_tables()
     base.Base.metadata.create_all(db_util._connection_engine)  # pylint: disable=protected-access

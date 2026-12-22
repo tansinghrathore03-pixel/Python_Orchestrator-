@@ -72,7 +72,7 @@ def check_database_revision() -> bool:
     except alc_exc.ProgrammingError:
         return False
 
-    return version == "4f2c8a9d1b73"
+    return version == "rev_processes_timezone"
 
 
 def _get_session() -> Session:
@@ -166,4 +166,11 @@ from OpenOrchestrator.database.db_utils.scheduler_util import (  # noqa: E402,F4
     get_schedulers,
     send_ping_from_scheduler,
     start_trigger_from_machine,
+)
+from OpenOrchestrator.database.db_utils.process_util import (  # noqa: E402,F401
+    get_processes,
+    get_process,
+    create_process,
+    update_process,
+    delete_process,
 )

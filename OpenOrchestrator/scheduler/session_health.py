@@ -71,6 +71,10 @@ def get_session_health() -> SessionHealth:
         return SessionHealth(available=True, active=False, error=error)
 
     state = status.get("State")
+    if str(state).lower() in ("stopped", "none", ""):
+        # A published-but-not-configured/not-running WSM is not an active
+        # Scheduler integration. Do not prevent trigger execution in that case.
+        return SessionHealth(available=False, active=False)
     session_id = status.get("SessionId")
     account = status.get("Account")
     active = str(state).lower() == "active"

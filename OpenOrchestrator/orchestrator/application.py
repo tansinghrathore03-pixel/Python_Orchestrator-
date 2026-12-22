@@ -13,6 +13,7 @@ from OpenOrchestrator.orchestrator.tabs.jobs_tab import JobsTab
 from OpenOrchestrator.orchestrator.tabs.constants_tab import ConstantTab
 from OpenOrchestrator.orchestrator.tabs.queue_tab import QueueTab
 from OpenOrchestrator.orchestrator.tabs.schedulers_tab import SchedulerTab
+from OpenOrchestrator.orchestrator.tabs.process_tab import ProcessTab
 
 
 # UI elements are created in _build_ui, which NiceGUI calls as the root page function.
@@ -30,6 +31,7 @@ class Application():
         with ui.header():
             with ui.tabs() as self.tabs:
                 ui.tab('Triggers').props("auto-id=trigger_tab")
+                ui.tab('Processes').props("auto-id=process_tab")
                 ui.tab('Queues').props("auto-id=queues_tab")
                 ui.tab('Server').props("auto-id=schedulers_tab")
                 ui.tab('Jobs').props("auto-id=jobs_tab")
@@ -43,6 +45,7 @@ class Application():
 
         with ui.tab_panels(self.tabs, value='Settings', on_change=self.update_tab).classes('w-full') as self.tab_panels:
             self.t_tab = TriggerTab('Triggers')
+            self.p_tab = ProcessTab('Processes')
             self.j_tab = JobsTab("Jobs", self.on_job_click)
             self.l_tab = LoggingTab("Logs")
             self.q_tab = QueueTab("Queues")
@@ -62,6 +65,8 @@ class Application():
         match self.tab_panels.value:
             case 'Triggers':
                 self.t_tab.update()
+            case 'Processes':
+                self.p_tab.update()
             case 'Queues':
                 self.q_tab.update()
             case 'Jobs':

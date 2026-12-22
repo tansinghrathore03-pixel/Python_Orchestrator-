@@ -7,7 +7,6 @@ from selenium.webdriver.common.by import By
 
 from OpenOrchestrator.tests import db_test_util
 from OpenOrchestrator.database import db_util
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.tests.ui_tests import test_helper
 
 
@@ -83,8 +82,6 @@ class TestConstantsTab(unittest.TestCase):
         self.browser.find_element(By.CSS_SELECTOR, "[auto-id=credential_popup_save_button]").click()
         time.sleep(1)
 
-        # Make sure the encryption key matches the one in the ui
-        crypto_util.set_key(test_helper.ENCRYPTION_KEY)
 
         credential = db_util.get_credential("Credential Name")
         self.assertEqual(credential.name, "Credential Name")
@@ -123,8 +120,6 @@ class TestConstantsTab(unittest.TestCase):
         self.browser.find_element(By.CSS_SELECTOR, "[auto-id=credential_popup_save_button]").click()
         time.sleep(1)
 
-        # Make sure the encryption key matches the one in the ui
-        crypto_util.set_key(test_helper.ENCRYPTION_KEY)
 
         credential = db_util.get_credential("Credential Name")
         self.assertEqual(credential.username, "Username New")

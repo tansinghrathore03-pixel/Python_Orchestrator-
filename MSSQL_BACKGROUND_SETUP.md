@@ -69,7 +69,7 @@ This task cannot provide an unattended desktop while `azureuser` is logged off. 
 
 When auto-start is enabled, the merged Scheduler:
 
-1. Loads `OpenOrchestratorConnString` and `OpenOrchestratorKey` from task environment variables.
+1. Loads `OpenOrchestratorConnString` from task environment variables.
 2. Connects.
 3. Starts the existing Run loop.
 4. Opens the Run tab.

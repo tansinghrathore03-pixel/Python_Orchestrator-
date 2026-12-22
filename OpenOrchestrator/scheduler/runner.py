@@ -9,7 +9,6 @@ import sys
 from dataclasses import dataclass
 import uuid
 
-from OpenOrchestrator.common import crypto_util
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.database.triggers import Trigger, SingleTrigger, ScheduledTrigger, QueueTrigger, TriggerStatus
 from OpenOrchestrator.database.logs import LogLevel
@@ -265,14 +264,11 @@ def run_process(trigger: Trigger) -> SchedulerJob | None:
             raise ValueError(f"The process path didn't point to a valid file. Supported files are [.py]. Path: '{process_path}'")
 
         conn_string = db_util.get_conn_string()
-        crypto_key = crypto_util.get_key()
-
         command_args = [
             get_robot_python_executable(),
             process_path,
             trigger.process_name,
             conn_string,
-            crypto_key,
             trigger.process_args,
             str(trigger.id),
             str(job.id),

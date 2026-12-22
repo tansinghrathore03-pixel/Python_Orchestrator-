@@ -28,7 +28,8 @@ dependencies = [
     "cronsim == 2.9",
     "SQLAlchemy == 2.1.*",
     "pyodbc == 5.5.*",
-    "nicegui == 4.1.*"
+    "nicegui == 4.1.*",
+    "tzdata"
 ]
 
 [project.urls]

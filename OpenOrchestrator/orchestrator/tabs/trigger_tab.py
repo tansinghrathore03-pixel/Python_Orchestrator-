@@ -26,8 +26,7 @@ class TriggerTab():
     def __init__(self, tab_name: str) -> None:
         with ui.tab_panel(tab_name):
             with ui.row():
-                self.single_button = ui.button("New Single Trigger", icon="add", on_click=lambda e: TriggerPopup(self, TriggerType.SINGLE))
-                self.scheduled_button = ui.button("New Scheduled Trigger", icon="add", on_click=lambda e: TriggerPopup(self, TriggerType.SCHEDULED))
+                self.scheduled_button = ui.button("New Time Trigger", icon="add", on_click=lambda e: TriggerPopup(self, TriggerType.SCHEDULED))
                 self.queue_button = ui.button("New Queue Trigger", icon="add", on_click=lambda e: TriggerPopup(self, TriggerType.QUEUE))
 
             self.trigger_table = ui.table(columns=COLUMNS, rows=[], title="Triggers", pagination={'rowsPerPage': 50, 'sortBy': 'Trigger Name'}, row_key='ID').classes("w-full")
@@ -42,9 +41,7 @@ class TriggerTab():
         trigger_id = row["ID"]
         trigger = db_util.get_trigger(trigger_id)
 
-        if isinstance(trigger, SingleTrigger):
-            TriggerPopup(self, TriggerType.SINGLE, trigger)
-        elif isinstance(trigger, ScheduledTrigger):
+        if isinstance(trigger, ScheduledTrigger):
             TriggerPopup(self, TriggerType.SCHEDULED, trigger)
         elif isinstance(trigger, QueueTrigger):
             TriggerPopup(self, TriggerType.QUEUE, trigger)
@@ -52,7 +49,7 @@ class TriggerTab():
     def update(self):
         """Updates the tab and it's data."""
         triggers = db_util.get_all_triggers()
-        self.trigger_table.rows = [t.to_row_dict() for t in triggers]
+        self.trigger_table.rows = [t.to_row_dict() for t in triggers if isinstance(t, (ScheduledTrigger, QueueTrigger))]
         self.trigger_table.update()
 
     def add_column_colors(self):

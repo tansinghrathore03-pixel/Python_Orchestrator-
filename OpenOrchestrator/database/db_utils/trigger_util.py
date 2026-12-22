@@ -5,6 +5,7 @@ queries used by the Scheduler to find pending work.
 """
 
 from datetime import datetime
+from zoneinfo import ZoneInfoNotFoundError
 from uuid import UUID
 
 from cronsim import CronSim
@@ -13,6 +14,7 @@ from sqlalchemy import func as alc_func
 from sqlalchemy.orm import Session, selectin_polymorphic
 
 from OpenOrchestrator.database.db_util import _get_session
+from OpenOrchestrator.common.timezones import get_zone
 from OpenOrchestrator.database.exceptions import TriggerNotFoundError
 from OpenOrchestrator.database.queues import QueueElement, QueueStatus
 from OpenOrchestrator.database.triggers import (
@@ -157,7 +159,7 @@ def create_single_trigger(trigger_name: str, process_name: str, next_run: dateti
 def create_scheduled_trigger(trigger_name: str, process_name: str, cron_expr: str, next_run: datetime,
                              process_path: str, process_args: str, is_git_repo: bool,
                              is_blocking: bool, priority: int, scheduler_whitelist: list[str] | None = None,
-                             git_branch: str | None = None) -> UUID:
+                             git_branch: str | None = None, timezone: str = "UTC") -> UUID:
     """Create a new scheduled trigger in the database.
 
     Args:
@@ -186,6 +188,7 @@ def create_scheduled_trigger(trigger_name: str, process_name: str, cron_expr: st
             is_blocking=is_blocking,
             next_run=next_run,
             cron_expr=cron_expr,
+            timezone=timezone,
             priority=priority,
             scheduler_whitelist=scheduler_whitelist,
             git_branch=git_branch,
@@ -310,10 +313,17 @@ def get_pending_scheduled_triggers() -> list[ScheduledTrigger]:
         query = (
             select(ScheduledTrigger)
             .where(ScheduledTrigger.process_status == TriggerStatus.IDLE)
-            .where(ScheduledTrigger.next_run <= datetime.now())
-            .order_by(ScheduledTrigger.next_run)
         )
-        return list(session.scalars(query))
+        triggers = list(session.scalars(query))
+        pending = []
+        for trigger in triggers:
+            try:
+                local_now = datetime.now(get_zone(trigger.timezone)).replace(tzinfo=None)
+            except ZoneInfoNotFoundError:
+                local_now = datetime.now()
+            if trigger.next_run <= local_now:
+                pending.append(trigger)
+        return sorted(pending, key=lambda trigger: trigger.next_run)
 
 
 def begin_scheduled_trigger(trigger_id: UUID | str) -> bool:
@@ -328,13 +338,17 @@ def begin_scheduled_trigger(trigger_id: UUID | str) -> bool:
     if isinstance(trigger_id, str):
         trigger_id = UUID(trigger_id)
 
-    now = datetime.now()
-
     with _get_session() as session:
+        trigger = session.get(ScheduledTrigger, trigger_id)
+        if not trigger:
+            return False
+        try:
+            now = datetime.now(get_zone(trigger.timezone)).replace(tzinfo=None)
+        except ZoneInfoNotFoundError:
+            now = datetime.now()
         if not _claim_trigger(session, ScheduledTrigger, trigger_id, now):
             return False
 
-        trigger = session.get(ScheduledTrigger, trigger_id)
         trigger.next_run = next(CronSim(trigger.cron_expr, now))
 
         session.commit()
